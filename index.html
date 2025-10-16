@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neuravaults Poll Post</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            box-sizing: border-box;
+        }
+        .poll-option {
+            transition: all 0.3s ease;
+        }
+        .poll-option:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+        .poll-bar {
+            transition: width 0.8s ease-in-out;
+        }
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .brain-pulse {
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+    </style>
+</head>
+<body class="min-h-screen gradient-bg flex items-center justify-center p-4">
+    <main class="bg-white rounded-3xl shadow-2xl max-w-md w-full p-6">
+        <header class="text-center mb-6">
+            <div class="flex items-center justify-center mb-4">
+                <div class="brain-pulse text-4xl mr-3">🧠</div>
+                <h1 class="text-2xl font-bold text-gray-800">@Neuravaults</h1>
+            </div>
+            <p class="text-gray-600 text-sm">What's your biggest challenge with AI memory?</p>
+        </header>
+
+        <div class="space-y-4 mb-6">
+            <div class="poll-option bg-gradient-to-r from-blue-50 to-blue-100 rounded-xl p-4 cursor-pointer border-2 border-transparent hover:border-blue-300" onclick="vote(1)">
+                <div class="flex justify-between items-center mb-2">
+                    <span class="font-medium text-gray-800">🔄 Context switching between conversations</span>
+                    <span class="text-sm font-bold text-blue-600" id="percent1">0%</span>
+                </div>
+                <div class="bg-gray-200 rounded-full h-2">
+                    <div class="poll-bar bg-blue-500 h-2 rounded-full" id="bar1" style="width: 0%"></div>
+                </div>
+                <div class="text-xs text-gray-500 mt-1" id="votes1">0 votes</div>
+            </div>
+
+            <div class="poll-option bg-gradient-to-r from-purple-50 to-purple-100 rounded-xl p-4 cursor-pointer border-2 border-transparent hover:border-purple-300" onclick="vote(2)">
+                <div class="flex justify-between items-center mb-2">
+                    <span class="font-medium text-gray-800">💾 Losing important conversation history</span>
+                    <span class="text-sm font-bold text-purple-600" id="percent2">0%</span>
+                </div>
+                <div class="bg-gray-200 rounded-full h-2">
+                    <div class="poll-bar bg-purple-500 h-2 rounded-full" id="bar2" style="width: 0%"></div>
+                </div>
+                <div class="text-xs text-gray-500 mt-1" id="votes2">0 votes</div>
+            </div>
+
+            <div class="poll-option bg-gradient-to-r from-green-50 to-green-100 rounded-xl p-4 cursor-pointer border-2 border-transparent hover:border-green-300" onclick="vote(3)">
+                <div class="flex justify-between items-center mb-2">
+                    <span class="font-medium text-gray-800">🔍 Finding specific info from past chats</span>
+                    <span class="text-sm font-bold text-green-600" id="percent3">0%</span>
+                </div>
+                <div class="bg-gray-200 rounded-full h-2">
+                    <div class="poll-bar bg-green-500 h-2 rounded-full" id="bar3" style="width: 0%"></div>
+                </div>
+                <div class="text-xs text-gray-500 mt-1" id="votes3">0 votes</div>
+            </div>
+
+            <div class="poll-option bg-gradient-to-r from-orange-50 to-orange-100 rounded-xl p-4 cursor-pointer border-2 border-transparent hover:border-orange-300" onclick="vote(4)">
+                <div class="flex justify-between items-center mb-2">
+                    <span class="font-medium text-gray-800">🤖 AI forgetting my preferences</span>
+                    <span class="text-sm font-bold text-orange-600" id="percent4">0%</span>
+                </div>
+                <div class="bg-gray-200 rounded-full h-2">
+                    <div class="poll-bar bg-orange-500 h-2 rounded-full" id="bar4" style="width: 0%"></div>
+                </div>
+                <div class="text-xs text-gray-500 mt-1" id="votes4">0 votes</div>
+            </div>
+        </div>
+
+        <div class="text-center">
+            <div class="text-sm text-gray-500 mb-4">
+                Total votes: <span id="totalVotes" class="font-semibold">0</span>
+            </div>
+            <div class="flex justify-center space-x-4 text-sm">
+                <button class="flex items-center text-gray-600 hover:text-blue-500 transition-colors">
+                    <span class="mr-1">💬</span>
+                    <span id="comments">24</span>
+                </button>
+                <button class="flex items-center text-gray-600 hover:text-green-500 transition-colors">
+                    <span class="mr-1">🔄</span>
+                    <span id="shares">12</span>
+                </button>
+                <button class="flex items-center text-gray-600 hover:text-red-500 transition-colors">
+                    <span class="mr-1">❤️</span>
+                    <span id="likes">89</span>
+                </button>
+            </div>
+        </div>
+
+        <div id="thankYou" class="hidden mt-4 p-4 bg-gradient-to-r from-green-100 to-blue-100 rounded-xl text-center">
+            <div class="text-2xl mb-2">🎉</div>
+            <p class="text-sm font-medium text-gray-800">Thanks for voting!</p>
+            <p class="text-xs text-gray-600 mt-1">Follow @Neuravaults for AI memory solutions</p>
+        </div>
+    </main>
+
+    <script>
+        let votes = [0, 0, 0, 0];
+        let totalVoteCount = 0;
+        let hasVoted = false;
+
+        function vote(option) {
+            if (hasVoted) return;
+            
+            hasVoted = true;
+            votes[option - 1]++;
+            totalVoteCount++;
+            
+            updatePoll();
+            showThankYou();
+            
+            // Simulate some existing votes for demo
+            setTimeout(() => {
+                votes[0] += Math.floor(Math.random() * 15) + 5;
+                votes[1] += Math.floor(Math.random() * 20) + 8;
+                votes[2] += Math.floor(Math.random() * 12) + 6;
+                votes[3] += Math.floor(Math.random() * 10) + 4;
+                totalVoteCount = votes.reduce((a, b) => a + b, 0);
+                updatePoll();
+            }, 1000);
+        }
+
+        function updatePoll() {
+            for (let i = 1; i <= 4; i++) {
+                const percentage = totalVoteCount > 0 ? Math.round((votes[i-1] / totalVoteCount) * 100) : 0;
+                document.getElementById(`percent${i}`).textContent = `${percentage}%`;
+                document.getElementById(`bar${i}`).style.width = `${percentage}%`;
+                document.getElementById(`votes${i}`).textContent = `${votes[i-1]} votes`;
+            }
+            document.getElementById('totalVotes').textContent = totalVoteCount;
+        }
+
+        function showThankYou() {
+            document.getElementById('thankYou').classList.remove('hidden');
+        }
+
+        // Simulate engagement numbers changing
+        setInterval(() => {
+            const likes = document.getElementById('likes');
+            const comments = document.getElementById('comments');
+            const shares = document.getElementById('shares');
+            
+            if (Math.random() > 0.7) {
+                likes.textContent = parseInt(likes.textContent) + 1;
+            }
+            if (Math.random() > 0.9) {
+                comments.textContent = parseInt(comments.textContent) + 1;
+            }
+            if (Math.random() > 0.95) {
+                shares.textContent = parseInt(shares.textContent) + 1;
+            }
+        }, 3000);
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'98f516722301ded3',t:'MTc2MDU5MTgyNC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
